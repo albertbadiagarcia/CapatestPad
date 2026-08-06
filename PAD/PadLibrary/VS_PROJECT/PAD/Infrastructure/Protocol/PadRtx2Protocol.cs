@@ -212,7 +212,7 @@ namespace Capatest.Pad
             if (ok)
             {
                 _cachedWeights = (WeightReading[])weights;
-                _cachedDacs    = (DacReading[])dacs;
+                _cachedDacs = (DacReading[])dacs;
             }
             return ok;
         }
@@ -222,7 +222,7 @@ namespace Capatest.Pad
             out IReadOnlyList<DacReading> dacs)
         {
             weights = _cachedWeights;
-            dacs    = _cachedDacs;
+            dacs = _cachedDacs;
             return _cachedWeights != null;
         }
 
@@ -405,6 +405,11 @@ namespace Capatest.Pad
         public byte[] BuildUptime()
         {
             return Ascii("uptime\r\n");
+        }
+
+        public byte[] BuildConsoleCommand(string command)
+        {
+            return Ascii($"{command}\r\n");
         }
 
         public byte[] BuildNvsGet(string key)

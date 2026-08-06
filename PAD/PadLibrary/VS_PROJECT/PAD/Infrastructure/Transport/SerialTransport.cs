@@ -16,10 +16,23 @@ namespace Capatest.Pad
         private volatile bool _pollingActive;
         private int _pollingTickRunning;
         private Func<byte[]> _commandFactory;
+        private int _pollingIntervalMs = 200;
+
+        public int PollingIntervalMs
+        {
+            get => _pollingIntervalMs;
+            set
+            {
+                if (_pollingIntervalMs == value)
+                    return;
+
+                _pollingIntervalMs = value;
+                _pollingTimer?.Change(value, value);
+            }
+        }
 
         public string Address { get; set; } = "COM1";
         public int Port { get; set; } = 115200;
-        public int PollingIntervalMs { get; set; } = 200;
         public string ConnectionAddress => $"{Address} @{Port}baud";
 
         public event PADStatusChangedEventHandler StatusChanged;
@@ -138,7 +151,7 @@ namespace Capatest.Pad
 
 
         public void StartPassiveReceive() { }
-        public void StopPassiveReceive()  { }
+        public void StopPassiveReceive() { }
 
 
         private void ReadLoop()
