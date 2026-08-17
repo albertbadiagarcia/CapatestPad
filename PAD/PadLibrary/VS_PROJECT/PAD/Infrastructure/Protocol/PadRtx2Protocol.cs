@@ -197,10 +197,12 @@ namespace Capatest.Pad
             return Array.Empty<byte>();
         }
 
-        // Firmware 'ip' command: tells the board the IPv4 address of the host it is wired to.
-        // Unrelated to BuildChangeIp above, which is the binary "reconfigure the device's own
-        // address" command of the older TCP models and does not apply to the RTX2.
-        public byte[] BuildSetIp(string ip)
+        // Firmware 'ip' command: writes an IPv4 address on the board's OLED display. It shows the
+        // address, it does not configure anything — the name is the firmware's, and it is the
+        // opposite of BuildChangeIp above, which is the binary "reconfigure the device's own
+        // address" command of the older TCP models (and does not apply to the RTX2).
+        // Undocumented: it is absent from the host protocol reference.
+        public byte[] BuildShowIp(string ip)
         {
             return Ascii($"ip {ip}\r\n");
         }

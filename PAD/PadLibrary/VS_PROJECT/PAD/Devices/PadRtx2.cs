@@ -402,11 +402,19 @@ namespace Capatest.Pad
 
         #endregion Load Cell Calibration
 
-        // Sends the firmware 'ip' command with the IPv4 address of the host the board is wired to,
-        // e.g. "ip 192.168.1.50". The address is validated here rather than on the board: a
-        // malformed value would be swallowed by the firmware console with no reply, which is
-        // indistinguishable from a command that never arrived.
-        public void SetIp(string ip)
+        // Writes an IPv4 address on the board's OLED display (firmware 'ip' command, e.g.
+        // "ip 192.168.1.50"), typically the address of the host the board is wired to so an
+        // operator can read it off the machine. It only displays: nothing on the board is
+        // reconfigured, and in particular this is not how the device's own address is changed
+        // (see ChangeAddress, which does not apply to the RTX2 anyway).
+        //
+        // The display is volatile, so the address has to be re-sent after anything that resets
+        // the board.
+        //
+        // The address is validated here rather than on the board: a malformed value would be
+        // swallowed by the firmware console with no reply, which is indistinguishable from a
+        // command that never arrived.
+        public void ShowIpOnOled(string ip)
         {
             try
             {
@@ -417,7 +425,7 @@ namespace Capatest.Pad
                     return;
                 }
 
-                Transport.Send(_rtx2Protocol.BuildSetIp(parsed.ToString()));
+                Transport.Send(_rtx2Protocol.BuildShowIp(parsed.ToString()));
             }
             catch (Exception ex)
             {
