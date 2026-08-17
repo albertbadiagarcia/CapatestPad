@@ -173,18 +173,82 @@ namespace Capatest.Pad
             return Ascii("reset\r\n");
         }
 
+        // Every colour form of the firmware 'led' command takes the animation as its last
+        // argument ("led rgb 0 0 50 fast"). The mode is always written out, steady included, so
+        // the command never depends on what the previous one left set: a bare "led rgb 0 0 50"
+        // is the older syntax and there is no reason to make the board fall back to it.
         public byte[] BuildChangeLed(byte r, byte g, byte b, Led_Blink_Modes blinkMode)
         {
-            // Note: the RTX2 firmware 'led rgb' command only accepts the three
-            // colour components and has no blink parameter, so blinkMode is
-            // intentionally ignored here. The only animated mode the firmware
-            // exposes is the colour cycle, available through BuildLedCycle().
-            return Ascii($"led rgb {r} {g} {b}\r\n");
+            return Ascii($"led rgb {r} {g} {b} {LedModeName(blinkMode)}\r\n");
+        }
+
+        // Preset colour by name ("led blue fast"), the shorter form of the same command.
+        // Led_Colors.Off is the firmware's 'led off' and carries no mode — there is nothing to
+        // animate once the LED is dark.
+        public byte[] BuildSetLedColor(Led_Colors color, Led_Blink_Modes blinkMode)
+        {
+            if (color == Led_Colors.Off)
+            {
+                return BuildLedOff();
+            }
+            return Ascii($"led {LedColorName(color)} {LedModeName(blinkMode)}\r\n");
+        }
+
+        public byte[] BuildLedOff()
+        {
+            return Ascii("led off\r\n");
         }
 
         public byte[] BuildLedCycle()
         {
             return Ascii("led cycle\r\n");
+        }
+
+        // Wire tokens are spelled out instead of derived from the enum names: these are firmware
+        // vocabulary, and renaming a C# member must not silently change what goes on the wire.
+        private static string LedModeName(Led_Blink_Modes blinkMode)
+        {
+            switch (blinkMode)
+            {
+                case Led_Blink_Modes.Slow:
+                    return "slow";
+
+                case Led_Blink_Modes.Fast:
+                    return "fast";
+
+                default:
+                    return "fixed";   // Led_Blink_Modes.None / .Fixed
+            }
+        }
+
+        private static string LedColorName(Led_Colors color)
+        {
+            switch (color)
+            {
+                case Led_Colors.Red:
+                    return "red";
+
+                case Led_Colors.Green:
+                    return "green";
+
+                case Led_Colors.Blue:
+                    return "blue";
+
+                case Led_Colors.Yellow:
+                    return "yellow";
+
+                case Led_Colors.Cyan:
+                    return "cyan";
+
+                case Led_Colors.Magenta:
+                    return "magenta";
+
+                case Led_Colors.White:
+                    return "white";
+
+                default:
+                    return "off";
+            }
         }
 
         public byte[] BuildChangeIp(string ip, int port, int mac1, int mac2)

@@ -580,7 +580,32 @@ namespace Capatest.Pad
 
         public void LedOff()
         {
-            SetLed(0, 0, 0);
+            try
+            {
+                Transport.Send(_rtx2Protocol.BuildLedOff());
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        // Sets one of the firmware's preset colours with its animation ("led blue fast"). The
+        // equivalent of SetLed for the named form; use SetLed when the exact RGB value matters.
+        //
+        // The LED is volatile like the OLED: anything that resets the board takes it back to the
+        // firmware default, so a caller using it as a state indicator has to re-send it on
+        // reconnection.
+        public void SetLedColor(Led_Colors color, Led_Blink_Modes blink = Led_Blink_Modes.Fixed)
+        {
+            try
+            {
+                Transport.Send(_rtx2Protocol.BuildSetLedColor(color, blink));
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
         }
 
         public void SetLedCycle()
