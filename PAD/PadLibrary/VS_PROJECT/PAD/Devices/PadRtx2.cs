@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Management;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -399,6 +401,29 @@ namespace Capatest.Pad
         }
 
         #endregion Load Cell Calibration
+
+        // Sends the firmware 'ip' command with the IPv4 address of the host the board is wired to,
+        // e.g. "ip 192.168.1.50". The address is validated here rather than on the board: a
+        // malformed value would be swallowed by the firmware console with no reply, which is
+        // indistinguishable from a command that never arrived.
+        public void SetIp(string ip)
+        {
+            try
+            {
+                IPAddress parsed;
+                if (!IPAddress.TryParse(ip, out parsed) || parsed.AddressFamily != AddressFamily.InterNetwork)
+                {
+                    Log(Log_Level.Error, $"ip: '{ip}' is not a valid IPv4 address");
+                    return;
+                }
+
+                Transport.Send(_rtx2Protocol.BuildSetIp(parsed.ToString()));
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
 
         public void SetWatchdog(int seconds)
         {
