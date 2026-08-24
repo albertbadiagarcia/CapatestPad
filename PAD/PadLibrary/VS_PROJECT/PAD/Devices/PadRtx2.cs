@@ -42,6 +42,7 @@ namespace Capatest.Pad
         public event Action<string> VersionReceived;
         public event Action<string, uint?> NvsValueReceived;
         public event Action<IReadOnlyList<NvsEntry>> NvsListReceived;
+        public event Action<string> ConsoleTextReceived;
 
         // Raised when the service-time value (see ServiceTimeNvsKey) is received after a QueryServiceTime() call.
         // The uint carries the raw NVS value (unit to be confirmed with the firmware).
@@ -81,6 +82,7 @@ namespace Capatest.Pad
 
         protected override void OnStatusParsed(PadData data, byte[] rawFrame)
         {
+            ConsoleTextReceived?.Invoke(Encoding.ASCII.GetString(rawFrame).TrimEnd('\r', '\n'));
             IReadOnlyList<WeightReading> weights;
             IReadOnlyList<DacReading> dacs;
             if (_rtx2Protocol.TryGetCachedExtended(out weights, out dacs))
@@ -266,6 +268,10 @@ namespace Capatest.Pad
                     NvsValueReceived?.Invoke(pendingKey, null);
                 }
             }
+            else
+            {
+                ConsoleTextReceived?.Invoke(line);
+            }
         }
 
         public bool Romboot()
@@ -309,6 +315,18 @@ namespace Capatest.Pad
             try
             {
                 Transport.Send(_rtx2Protocol.BuildUptime());
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        public void ConsoleCommand(string command)
+        {
+            try
+            {
+                Transport.Send(_rtx2Protocol.BuildConsoleCommand(command));
             }
             catch (Exception ex)
             {
@@ -613,6 +631,30 @@ namespace Capatest.Pad
             try
             {
                 Transport.Send(_rtx2Protocol.BuildLedCycle());
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        public void Stop_Polling()
+        {
+            try
+            {
+                Transport.StopPolling();
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        public void Start_Polling()
+        {
+            try
+            {
+                Transport.StartPolling();
             }
             catch (Exception ex)
             {
