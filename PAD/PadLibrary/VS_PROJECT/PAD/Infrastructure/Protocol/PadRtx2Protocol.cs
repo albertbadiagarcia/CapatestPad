@@ -455,6 +455,26 @@ namespace Capatest.Pad
             return Ascii($"oled screen {n}\r\n");
         }
 
+        public byte[] BuildOledText(int line, string text)
+        {
+            return Ascii($"oled {line} {text}\r\n");
+        }
+
+        public byte[] BuildOledClear()
+        {
+            return Ascii("oled clear\r\n");
+        }
+
+        public byte[] BuildOledInit()
+        {
+            return Ascii("oled init\r\n");
+        }
+
+        public byte[] BuildOledLogo()
+        {
+            return Ascii("oled logo\r\n");
+        }
+
         public byte[] BuildAdcFastStart(int frequencyHz, int samples = -1)
         {
             frequencyHz = Math.Max(1, Math.Min(10000, frequencyHz));

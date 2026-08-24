@@ -480,6 +480,60 @@ namespace Capatest.Pad
             }
         }
 
+        public void ShowOledText(int line, string text)
+        {
+            try
+            {
+                if (line < 0 || line > 4)
+                {
+                    Log(Log_Level.Error, $"oled: line {line} is out of range (0..4)");
+                    return;
+                }
+
+                Transport.Send(_rtx2Protocol.BuildOledText(line, text));
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        public void ClearOled()
+        {
+            try
+            {
+                Transport.Send(_rtx2Protocol.BuildOledClear());
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        public void InitOled()
+        {
+            try
+            {
+                Transport.Send(_rtx2Protocol.BuildOledInit());
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
+        public void ShowOledLogo()
+        {
+            try
+            {
+                Transport.Send(_rtx2Protocol.BuildOledLogo());
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+            }
+        }
+
         public static string FindPort()
         {
             return ScanPorts()
