@@ -118,8 +118,8 @@ namespace Capatest.Pad
                 {
                     _relayController.DecodeFromBitmask(data.DigitalOutput);
                     Log(Log_Level.Raw, $"Relays = {string.Join("|", _relayController.Relays)}");
-                    SafeInvokeAll(DataChanged, data);
                     OnStatusParsed(data, frame);
+                    SafeInvokeAll(DataChanged, data);
                     return;
                 }
 
