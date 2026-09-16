@@ -66,7 +66,7 @@ namespace Capatest.Pad
             return CreateEthernet(
                 ipAddress,
                 tcpPort,
-                SshBridgeLauncher.Create($"root@{ipAddress}", "/home/root/padrtx-serial-bridge.sh"));
+                SshBridgeLauncher.Create($"{ipAddress}", "/etc/init.d/capatest-core stop;/etc/init.d/padrtx-serial-bridge start"));
         }
 
         private PadRtx2(ITransport transport, PadRtx2Protocol protocol)

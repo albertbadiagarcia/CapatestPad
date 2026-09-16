@@ -117,7 +117,7 @@ namespace Capatest.Pad
                 if (_protocol.TryParseStatus(frame, out data))
                 {
                     _relayController.DecodeFromBitmask(data.DigitalOutput);
-                    Log(Log_Level.Raw, $"Relays = {string.Join("|", _relayController.Relays)}");
+                    //Log(Log_Level.Raw, $"Relays = {string.Join("|", _relayController.Relays)}");
                     OnStatusParsed(data, frame);
                     SafeInvokeAll(DataChanged, data);
                     return;
