@@ -23,7 +23,7 @@ namespace Capatest.Pad
         /// <param name="sshTarget">SSH destination, e.g. "root@192.168.1.73"</param>
         /// <param name="scriptPath">Absolute path to the bridge script on the remote host</param>
         /// <param name="ip">The IP address of the remote host</param>
-        public static Func<bool> Create(string sshTarget, string scriptPath)
+        public static Func<bool> Create(string sshTarget)
         {
             string username = "root";
 
@@ -94,6 +94,28 @@ namespace Capatest.Pad
             //    }
             //};
         }
+
+        public static Func<bool> Close(string sshTarget)
+        {
+            string username = "root";
+
+            using (var client = new SshClient(sshTarget, username))
+            {
+                // Conectarse al servidor remoto
+                client.Connect();
+
+                // Ejecutar un comando
+                var command2 = client.RunCommand("/etc/init.d/padrtx-serial-bridge stop; /etc/init.d/capatest-core start");
+                Console.WriteLine("Resultado:\n" + command2.Result);
+
+                // Desconectar
+                client.Disconnect();
+            }
+
+            return null;
+        }
+
+
 
         static void RunSsh(string host, string command)
         {
