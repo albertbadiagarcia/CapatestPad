@@ -23,24 +23,33 @@ namespace Capatest.Pad
         /// <param name="sshTarget">SSH destination, e.g. "root@192.168.1.73"</param>
         /// <param name="scriptPath">Absolute path to the bridge script on the remote host</param>
         /// <param name="ip">The IP address of the remote host</param>
-        public static Func<bool> Create(string sshTarget)
+        public static Func<bool> Create(string sshTarget, int tcpPort = 5555)
         {
             string username = "root";
+            string listening = $"netstat -tln | grep -q ':{tcpPort} '";
+            string remoteCmd =
+                "/etc/init.d/capatest-core stop >/dev/null 2>&1; " +
+                $"{listening} || {{ /etc/init.d/padrtx-serial-bridge stop >/dev/null 2>&1; /etc/init.d/padrtx-serial-bridge start; }}; " +
+                $"i=0; while [ $i -lt 30 ]; do {listening} && exit 0; sleep 0.1; i=$((i+1)); done; exit 1";
 
-            using (var client = new SshClient(sshTarget, username))
+            return () =>
             {
-                // Conectarse al servidor remoto
-                client.Connect();
+                using (var client = new SshClient(sshTarget, username))
+                {
+                    client.ConnectionInfo.Timeout = TimeSpan.FromSeconds(5);
 
-                // Ejecutar un comando
-                var command2 = client.RunCommand("/etc/init.d/capatest-core stop; /etc/init.d/padrtx-serial-bridge start");
-                Console.WriteLine("Resultado:\n" + command2.Result);
+                    // Conectarse al servidor remoto
+                    client.Connect();
 
-                // Desconectar
-                client.Disconnect();
-            }
+                    // Ejecutar un comando
+                    var command2 = client.RunCommand(remoteCmd);
 
-            return null;
+                    // Desconectar
+                    client.Disconnect();
+
+                    return command2.ExitStatus == 0;
+                }
+            };
 
             //if (string.IsNullOrWhiteSpace(sshTarget))
             //{

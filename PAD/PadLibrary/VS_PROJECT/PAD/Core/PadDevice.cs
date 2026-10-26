@@ -182,8 +182,7 @@ namespace Capatest.Pad
                 _transport.PollingIntervalMs = statusFrequency;
                 _relayController.Reset();
 
-                bool connected = _transport.Connect(
-                    () => _protocol.BuildStatusRequest());
+                bool connected = _transport.Connect(() => _protocol.BuildStatusRequest());
 
                 if (connected)
                 {
