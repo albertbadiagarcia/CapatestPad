@@ -26,6 +26,7 @@ namespace Capatest.Pad
         // NVS key under which the firmware stores the accumulated service time (time in use).
         // Raw u32 value; unit (seconds/minutes) to be confirmed with the firmware.
         public const string ServiceTimeNvsKey = "service_time";
+        public const string SerialNumberNvsKey = "serial_num";
 
         public IReadOnlyList<WeightReading> WeightReadings
         {
@@ -47,6 +48,9 @@ namespace Capatest.Pad
         // Raised when the service-time value (see ServiceTimeNvsKey) is received after a QueryServiceTime() call.
         // The uint carries the raw NVS value (unit to be confirmed with the firmware).
         public event Action<uint> ServiceTimeReceived;
+
+        public event Action<uint> SerialNumberReceived;
+        public event Action SerialNumberNotFound;
 
         // Raised when the firmware uptime is received after a QueryUptime() call. The uint carries
         // milliseconds since boot (firmware u32; wraps around every ~49.7 days).
@@ -250,10 +254,15 @@ namespace Capatest.Pad
             uint? nvsValue;
             if (_rtx2Protocol.TryParseNvsLine(line, out nvsKey, out nvsValue))
             {
+                DequeuePendingNvsKey(nvsKey);
                 NvsValueReceived?.Invoke(nvsKey, nvsValue);
                 if (nvsValue.HasValue && string.Equals(nvsKey, ServiceTimeNvsKey, StringComparison.Ordinal))
                 {
                     ServiceTimeReceived?.Invoke(nvsValue.Value);
+                }
+                if (nvsValue.HasValue && string.Equals(nvsKey, SerialNumberNvsKey, StringComparison.Ordinal))
+                {
+                    SerialNumberReceived?.Invoke(nvsValue.Value);
                 }
                 return;
             }
@@ -271,6 +280,10 @@ namespace Capatest.Pad
                 if (pendingKey != null)
                 {
                     NvsValueReceived?.Invoke(pendingKey, null);
+                    if (string.Equals(pendingKey, SerialNumberNvsKey, StringComparison.Ordinal))
+                    {
+                        SerialNumberNotFound?.Invoke();
+                    }
                 }
             }
             else
@@ -311,6 +324,22 @@ namespace Capatest.Pad
         public void QueryServiceTime()
         {
             NvsGet(ServiceTimeNvsKey);
+        }
+
+        public void QuerySerialNumber()
+        {
+            NvsGet(SerialNumberNvsKey);
+        }
+
+        private void DequeuePendingNvsKey(string key)
+        {
+            lock (_pendingNvsKeys)
+            {
+                if (_pendingNvsKeys.Count > 0 && string.Equals(_pendingNvsKeys.Peek(), key, StringComparison.Ordinal))
+                {
+                    _pendingNvsKeys.Dequeue();
+                }
+            }
         }
 
         // Requests the firmware uptime (milliseconds since boot). The result arrives
