@@ -4,6 +4,8 @@ namespace Capatest.Pad
 {
     public class PadData
     {
+        private const int DefaultRelayCount = 8;
+
         public IReadOnlyList<double> AnalogInputs { get; }
         public IReadOnlyList<InputChannelReading> InputChannels { get; }
         public IReadOnlyList<double> Counters { get; }
@@ -30,7 +32,7 @@ namespace Capatest.Pad
             RemoteCommand = remoteCommand;
             Error = error;
             ErrorCode = errorCode;
-            Relays = DecodeRelays(digitalOutput);
+            Relays = DecodeRelays(digitalOutput, DefaultRelayCount);
 
             bool[] pres = new bool[8];
             for (int i = 0; i < 8; i++)
@@ -67,7 +69,7 @@ namespace Capatest.Pad
             Error = error;
             ErrorCode = errorCode;
             InputChannels = counterChannels ?? new InputChannelReading[0];
-            Relays = DecodeRelays(digitalOutput);
+            Relays = DecodeRelays(digitalOutput, DefaultRelayCount);
 
             int n = counterChannels?.Length ?? 0;
             double[] counts = new double[n];
@@ -94,7 +96,8 @@ namespace Capatest.Pad
             uint remoteCommand,
             bool[] channelIsFrequency = null,
             string error = "",
-            int errorCode = 0)
+            int errorCode = 0,
+            int relayCount = DefaultRelayCount)
         {
             AnalogInputs = analogInputs;
             DigitalOutput = digitalOutput;
@@ -102,7 +105,7 @@ namespace Capatest.Pad
             Error = error;
             ErrorCode = errorCode;
             InputChannels = inputChannels ?? new InputChannelReading[0];
-            Relays = DecodeRelays(digitalOutput);
+            Relays = DecodeRelays(digitalOutput, relayCount);
 
             int n = inputChannels?.Length ?? 0;
             double[] counts = new double[n];
@@ -127,10 +130,10 @@ namespace Capatest.Pad
             DigitalInput = digIn;
         }
 
-        private static RelayStatus[] DecodeRelays(int digitalOutput)
+        private static RelayStatus[] DecodeRelays(int digitalOutput, int relayCount)
         {
-            RelayStatus[] relays = new RelayStatus[8];
-            for (int i = 0; i < 8; i++)
+            RelayStatus[] relays = new RelayStatus[relayCount];
+            for (int i = 0; i < relayCount; i++)
             {
                 relays[i] = (digitalOutput & (1 << i)) != 0 ? RelayStatus.Opened : RelayStatus.Closed;
             }

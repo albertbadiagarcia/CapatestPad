@@ -404,7 +404,7 @@ namespace Capatest.Pad
             {
                 modeCopy = (bool[])_channelIsFrequency.Clone();
             }
-            data = new PadData(analog, relayBitmask, inputChannels, 0, modeCopy);
+            data = new PadData(analog, relayBitmask, inputChannels, 0, modeCopy, relayCount: RelayCount);
             return true;
         }
 
