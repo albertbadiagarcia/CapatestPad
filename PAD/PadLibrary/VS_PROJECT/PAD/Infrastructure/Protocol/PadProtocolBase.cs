@@ -285,7 +285,7 @@ namespace Capatest.Pad
 
         public byte[] BuildChangeIp(string ip, int port, int mac1, int mac2)
         {
-            return BuildIpCommand(ip, port, mac1, mac2, 0x08);
+            return BuildIpCommand(ip, port, mac1, mac2, 0x07);
         }
 
         public byte[] BuildChangeIpWifi(string ip, int port, int mac1, int mac2)
