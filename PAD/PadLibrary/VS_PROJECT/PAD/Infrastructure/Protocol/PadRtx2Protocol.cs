@@ -526,6 +526,36 @@ namespace Capatest.Pad
             return Ascii("nvs list\r\n");
         }
 
+        public static string LoadCellZeroKey(int channel)
+        {
+            return $"tare_{channel}_0";
+        }
+
+        public static string LoadCellPercentKey(int channel)
+        {
+            return $"tare_{channel}_1";
+        }
+
+        public static uint PackLoadCellZero(int raw)
+        {
+            return (uint)raw & 0x00FFFFFF;
+        }
+
+        public static uint PackLoadCellPercent(int percent, int raw)
+        {
+            return ((uint)(percent & 0xFF) << 24) | ((uint)raw & 0x00FFFFFF);
+        }
+
+        public byte[] BuildLoadCellZero(int channel, int raw)
+        {
+            return BuildNvsSetU32(LoadCellZeroKey(channel), PackLoadCellZero(raw));
+        }
+
+        public byte[] BuildLoadCellPercent(int channel, int percent, int raw)
+        {
+            return BuildNvsSetU32(LoadCellPercentKey(channel), PackLoadCellPercent(percent, raw));
+        }
+
         public bool TryParseVersionLine(string line, out string version)
         {
             version = null;

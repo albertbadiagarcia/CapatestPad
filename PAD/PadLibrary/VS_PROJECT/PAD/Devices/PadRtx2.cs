@@ -430,26 +430,35 @@ namespace Capatest.Pad
 
         #region Load Cell Calibration
 
-        public void LoadCellZero(int channel, int raw)
+        public bool LoadCellZero(int channel, int raw)
         {
-            uint raw24 = (uint)raw & 0x00FFFFFF;
-            Transport.Send(_rtx2Protocol.BuildNvsSetU32($"tare_{channel}_0", raw24));
+            return TrySendLoadCell(_rtx2Protocol.BuildLoadCellZero(channel, raw));
         }
 
-        public void LoadCellPercent(int channel, int percent, int raw)
+        public bool LoadCellPercent(int channel, int percent, int raw)
         {
-            percent = Math.Min(100, Math.Max(1, percent));
-
-            uint raw24 = (uint)raw & 0x00FFFFFF;
-            uint packed = ((uint)percent << 24) | raw24;
-
-            Transport.Send(_rtx2Protocol.BuildNvsSetU32($"tare_{channel}_1", packed));
+            return TrySendLoadCell(_rtx2Protocol.BuildLoadCellPercent(channel, percent, raw));
         }
 
-        public void LoadCellClear(int channel)
+        public bool LoadCellClear(int channel)
         {
-            Transport.Send(_rtx2Protocol.BuildNvsDel($"tare_{channel}_0"));
-            Transport.Send(_rtx2Protocol.BuildNvsDel($"tare_{channel}_1"));
+            bool zeroDeleted = TrySendLoadCell(_rtx2Protocol.BuildNvsDel(PadRtx2Protocol.LoadCellZeroKey(channel)));
+            bool percentDeleted = TrySendLoadCell(_rtx2Protocol.BuildNvsDel(PadRtx2Protocol.LoadCellPercentKey(channel)));
+            return zeroDeleted && percentDeleted;
+        }
+
+        private bool TrySendLoadCell(byte[] command)
+        {
+            try
+            {
+                Transport.Send(command);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log(Log_Level.Error, ex.Message);
+                return false;
+            }
         }
 
         #endregion Load Cell Calibration
