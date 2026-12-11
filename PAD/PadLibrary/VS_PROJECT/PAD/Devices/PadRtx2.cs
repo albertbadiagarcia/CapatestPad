@@ -19,7 +19,7 @@ namespace Capatest.Pad
         };
         private IReadOnlyList<DacReading> _dacReadings = new[] { new DacReading(0), new DacReading(0) };
         private int _fastAcqNextIndex;
-        private readonly Queue<string> _pendingNvsKeys = new Queue<string>();
+        private readonly NvsPendingKeys _pendingNvsKeys = new NvsPendingKeys();
         private readonly object _nvsListLock = new object();
         private List<NvsEntry> _nvsListBuffer;
 
@@ -269,14 +269,7 @@ namespace Capatest.Pad
 
             if (line.StartsWith("nvs: key not found", StringComparison.OrdinalIgnoreCase))
             {
-                string pendingKey = null;
-                lock (_pendingNvsKeys)
-                {
-                    if (_pendingNvsKeys.Count > 0)
-                    {
-                        pendingKey = _pendingNvsKeys.Dequeue();
-                    }
-                }
+                string pendingKey = _pendingNvsKeys.TakeNotFound();
                 if (pendingKey != null)
                 {
                     NvsValueReceived?.Invoke(pendingKey, null);
@@ -333,13 +326,7 @@ namespace Capatest.Pad
 
         private void DequeuePendingNvsKey(string key)
         {
-            lock (_pendingNvsKeys)
-            {
-                if (_pendingNvsKeys.Count > 0 && string.Equals(_pendingNvsKeys.Peek(), key, StringComparison.Ordinal))
-                {
-                    _pendingNvsKeys.Dequeue();
-                }
-            }
+            _pendingNvsKeys.Answered(key);
         }
 
         // Requests the firmware uptime (milliseconds since boot). The result arrives
@@ -372,10 +359,7 @@ namespace Capatest.Pad
         {
             try
             {
-                lock (_pendingNvsKeys)
-                {
-                    _pendingNvsKeys.Enqueue(key);
-                }
+                _pendingNvsKeys.Add(key);
                 Transport.Send(_rtx2Protocol.BuildNvsGet(key));
             }
             catch (Exception ex)
