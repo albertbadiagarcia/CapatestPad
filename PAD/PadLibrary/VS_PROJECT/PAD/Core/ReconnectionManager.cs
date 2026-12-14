@@ -64,35 +64,44 @@ namespace Capatest.Pad
             }
         }
 
-        public ConnectionStatus HandleReconnecting()
+        public void HandleReconnecting()
         {
-            int generation;
+            int generation = 0;
+            bool requestedByUser;
             bool shouldStartReconnect = false;
 
             lock (_syncRoot)
             {
-                if (!_connectionRequestedByUser)
+                requestedByUser = _connectionRequestedByUser;
+                if (!requestedByUser)
                 {
                     _reconnecting = false;
-                    return ConnectionStatus.Disconnected;
                 }
-
-                if (!_reconnecting)
+                else
                 {
-                    _reconnecting = true;
-                    shouldStartReconnect = true;
-                }
+                    if (!_reconnecting)
+                    {
+                        _reconnecting = true;
+                        shouldStartReconnect = true;
+                    }
 
-                generation = _generation;
+                    generation = _generation;
+                }
             }
+
+            if (!requestedByUser)
+            {
+                _updateStatus(ConnectionStatus.Disconnected);
+                return;
+            }
+
+            _updateStatus(ConnectionStatus.Reconnecting);
 
             if (shouldStartReconnect)
             {
                 _deinitializeAction();
                 Reconnect(generation);
             }
-
-            return ConnectionStatus.Reconnecting;
         }
 
         private void Reconnect(int generation)

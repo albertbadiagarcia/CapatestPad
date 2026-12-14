@@ -150,7 +150,8 @@ namespace Capatest.Pad
                 }
                 else if (status == ConnectionStatus.Reconnecting)
                 {
-                    status = _reconnectionManager.HandleReconnecting();
+                    _reconnectionManager.HandleReconnecting();
+                    return;
                 }
 
                 NotifyStatus(status);
